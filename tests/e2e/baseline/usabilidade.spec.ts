@@ -97,6 +97,8 @@ test(
       await test.step(`${nome} (${rota})`, async () => {
         await abrir(page, rota)
         await page.waitForLoadState('networkidle')
+        // Só indexa os focáveis depois do loading: o skeleton troca de DOM e invalidaria os índices.
+        await expect(page.locator('[aria-busy="true"]'), 'loading encerrado').toHaveCount(0)
         // Identidade por índice (`data-e2e-foco`), não por tag/id/texto (que podem se repetir).
         const total = await page.evaluate((seletor) => {
           const lista = [...document.querySelectorAll(seletor)].filter(
@@ -106,7 +108,9 @@ test(
           return lista.length
         }, FOCAVEIS)
         const visitados = new Set<string>()
-        for (let i = 0; i < total; i++) {
+        // Um controle nativo composto (`input type=month`: mês, ano e calendário) tem várias paradas
+        // de Tab; segue até visitar todos, com teto de 3 por focável.
+        for (let i = 0; visitados.size < total && i < total * 3; i++) {
           await page.keyboard.press('Tab')
           const foco = await page.evaluate(() => {
             const el = document.activeElement
