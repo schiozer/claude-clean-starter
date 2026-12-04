@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { avisosDoPr, checkPr, parseSpecLine, parseTitle, parseUat } from '../../scripts/pr-gate.mjs'
+import {
+  avisosDoPr,
+  checkPr,
+  headContemProducao,
+  parseSpecLine,
+  parseTitle,
+  parseUat,
+} from '../../scripts/pr-gate.mjs'
 
 const ROOT = resolve(__dirname, '../..')
 const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
@@ -291,8 +298,39 @@ describe('esteira (regras por base)', () => {
         head: 'backpromotion/v1.2.3',
         title: 'chore(release): back-promotion de v1.2.3',
         body: '',
+        contemProducao: true,
       })
     ).toEqual([])
+  })
+
+  describe('carimbo de ancestralidade (backpromotion/*)', () => {
+    const pr = {
+      base: 'develop',
+      head: 'backpromotion/v1.2.3',
+      title: 'chore(release): back-promotion de v1.2.3',
+      body: '',
+    }
+    const msg = 'branch precisa conter a main: rode `git merge -s ours origin/main`'
+
+    it('head sem a produção como ancestral → erro com o comando do carimbo', () => {
+      const errors = gate({ ...pr, contemProducao: false })
+      expect(errors).toHaveLength(1)
+      expect(errors[0]).toContain(msg)
+    })
+
+    it('resultado indisponível (histórico raso etc.) → falha fechada, não ignora', () => {
+      expect(gate({ ...pr })).toHaveLength(1)
+      expect(gate({ ...pr, contemProducao: null })[0]).toContain(msg)
+    })
+
+    it('o título errado e o carimbo faltando aparecem juntos', () => {
+      expect(gate({ ...pr, title: 'chore: sync', contemProducao: false })).toHaveLength(2)
+    })
+
+    it('não vale para head main (merge direto já contém a produção) nem para features', () => {
+      expect(gate({ ...pr, head: 'main' })).toEqual([])
+      expect(gate({ base: 'develop', head: 'feature/x', title: 'docs: x' })).toEqual([])
+    })
   })
 
   it('back-promotion com título errado falha', () => {
@@ -316,5 +354,55 @@ describe('esteira (regras por base)', () => {
       expect(avisosDoPr({ base: 'develop', head: 'feature/x', esteira })).toEqual([])
       expect(avisosDoPr({ base: 'develop', head: 'main' })).toEqual([])
     })
+  })
+})
+
+describe('headContemProducao', () => {
+  const HEAD = 'a'.repeat(40)
+  const falhaCom = (code: number) => Object.assign(new Error('x'), { code })
+  const montar = (impl: (args: string[]) => string) => {
+    const chamadas: string[][] = []
+    const rodar = (args: string[]) => {
+      chamadas.push(args)
+      return impl(args)
+    }
+    return { rodar, chamadas }
+  }
+
+  it('produção ancestral do head → true (checa origin/<producao> contra o SHA do head)', () => {
+    const { rodar, chamadas } = montar((args) => (args[0] === 'rev-parse' ? 'false\n' : ''))
+    expect(headContemProducao({ producao: 'main', headSha: HEAD, rodar })).toBe(true)
+    expect(chamadas).toContainEqual(['merge-base', '--is-ancestor', 'origin/main', HEAD])
+  })
+
+  it('exit 1 do merge-base → false', () => {
+    const { rodar } = montar((args) => {
+      if (args[0] === 'merge-base') throw falhaCom(1)
+      return args[0] === 'rev-parse' ? 'false\n' : ''
+    })
+    expect(headContemProducao({ producao: 'main', headSha: HEAD, rodar })).toBe(false)
+  })
+
+  it('repositório raso → falha fechada com mensagem clara', () => {
+    const { rodar } = montar((args) => (args[0] === 'rev-parse' ? 'true\n' : ''))
+    expect(() => headContemProducao({ producao: 'main', headSha: HEAD, rodar })).toThrow(
+      /histórico completo/
+    )
+  })
+
+  it('erro inesperado do git → propaga (não vira "ok")', () => {
+    const { rodar } = montar((args) => {
+      if (args[0] === 'merge-base') throw falhaCom(128)
+      return args[0] === 'rev-parse' ? 'false\n' : ''
+    })
+    expect(() => headContemProducao({ producao: 'main', headSha: HEAD, rodar })).toThrow()
+  })
+})
+
+describe('workflow pr-gate.yml', () => {
+  it('faz checkout do head com histórico completo (checagem de ancestralidade da produção)', () => {
+    const yml = read('.github/workflows/pr-gate.yml')
+    expect(yml).toContain('ref: ${{ github.event.pull_request.head.sha }}')
+    expect(yml).toMatch(/fetch-depth: 0/)
   })
 })
