@@ -7,8 +7,7 @@
 ## Objetivo
 
 Criar e instalar a GitHub App `esteira-promover`, a credencial do fast-forward da `main` na
-promoção e da abertura do PR de back-promotion
-([ADR-020](../adr/template/020-esteira-integracao-e-promocao.md),
+promoção ([ADR-020](../adr/template/020-esteira-integracao-e-promocao.md),
 [ADR-021](../adr/template/021-hotfix-e-back-promotion.md)); gravar `ESTEIRA_APP_ID` e
 `ESTEIRA_APP_PRIVATE_KEY` no Environment `production`; dar à App o bypass da branch protection
 da `main`; rotacionar a chave. Chamado pelo [adotar-esteira-develop.md](./adotar-esteira-develop.md).
@@ -16,11 +15,11 @@ da `main`; rotacionar a chave. Chamado pelo [adotar-esteira-develop.md](./adotar
 Como a App é usada (para conferir permissões e logs):
 
 - **Permissões da App** (repositório): _Contents_ write (FF da `main`), _Deployments_ write,
-  _Workflows_ write (o FF é recusado se o intervalo promovido mexe em `.github/workflows/*`) e
-  _Pull requests_ write (abrir/atualizar a back-promotion). _Metadata_ read é automático.
+  _Workflows_ write (o FF é recusado se o intervalo promovido mexe em `.github/workflows/*`).
+  _Metadata_ read é automático. O `back-promotion.yml` não usa a App: abre issue com o `GITHUB_TOKEN`
+  ([ADR-025](../adr/template/025-hotfix-replicado-por-issue.md)); _Pull requests_ write deixou de ser necessária.
 - O token é gerado a cada run por `actions/create-github-app-token`, com **escopo explícito**
-  (`permission-*`): no `promover.yml`, `contents`/`deployments`/`workflows: write`; no
-  `back-promotion.yml`, `pull-requests: write` e `contents: read`. Vale 1 h e nunca vai para log.
+  (`permission-*`): no `promover.yml`, `contents`/`deployments`/`workflows: write`. Vale 1 h e nunca vai para log.
 - No `promover.yml` o token da App é usado **só no checkout/push** (pusher
   `esteira-promover[bot]`). As chamadas de API (deployments, checks, issues, release) usam o
   `GITHUB_TOKEN` do job: por isso a Release criada na promoção **não dispara** outros workflows —
@@ -47,7 +46,7 @@ Como a App é usada (para conferir permissões e logs):
    Verificar: a página da App lista uma chave com a data de hoje.
 3. [R3] Humano: instalar a App só nos repositórios que adotam a esteira (_Install App_ → _Only select repositories_ → `<preencher: owner/repo>`).
    Verificar: `gh api repos/<preencher: owner/repo>/installation --jq '.app_slug'` → `esteira-promover`.
-4. [R3] Humano: criar o Environment `production` (Settings → Environments) com _Deployment branches and tags_ restrito à branch `main` e **sem** _Required reviewers_ (reviewers bloqueariam toda promoção e toda back-promotion; se o time exigir aprovação humana, registrar num ADR do projeto que cada back-promotion também vai esperar).
+4. [R3] Humano: criar o Environment `production` (Settings → Environments) com _Deployment branches and tags_ restrito à branch `main` e **sem** _Required reviewers_ (reviewers bloqueariam toda promoção; se o time exigir aprovação humana, registrar num ADR do projeto).
    Verificar: `gh api repos/<preencher: owner/repo>/environments/production --jq '.deployment_branch_policy, [.protection_rules[].type]'` mostra a política de branches e não lista `required_reviewers`.
 5. [R2] Gravar os segredos no Environment `production` — o humano digita no prompt (nunca no chat): `gh secret set ESTEIRA_APP_ID --env production --repo <preencher: owner/repo>` e `gh secret set ESTEIRA_APP_PRIVATE_KEY --env production --repo <preencher: owner/repo> < <caminho do .pem>` (num terminal fora da sessão do agente); depois apagar o `.pem` local.
    Verificar: `gh secret list --env production --repo <preencher: owner/repo>` lista os **nomes** `ESTEIRA_APP_ID` e `ESTEIRA_APP_PRIVATE_KEY`.

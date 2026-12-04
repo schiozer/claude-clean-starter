@@ -45,7 +45,7 @@ Quem pode promover: os logins de `esteira.promotores`. O workflow só roda a par
 - Esteira adotada ([adotar-esteira-develop.md](./adotar-esteira-develop.md)) e App instalada
   ([esteira-github-app.md](./esteira-github-app.md)).
 - O humano testou e aprovou o UAT do SHA que está lá (site/celular).
-- Nenhuma back-promotion pendente (PR `main` → `develop` aberto ou não mergeado).
+- Nenhuma replicação de hotfix pendente (issue aberta com o label `esteira-replicacao`).
 - Só Vercel: a atribuição automática do domínio de Prod está **ligada**. Depois de qualquer
   `vercel rollback` (o automático da promoção ou o manual), a Vercel a desliga: a promoção seguinte
   builda Production do SHA, o smoke em `PROD_URL` responde `200` do deploy **antigo** e o run sai
@@ -66,8 +66,8 @@ Quem pode promover: os logins de `esteira.promotores`. O workflow só roda a par
    Verificar: o Deployment `uat` mais recente está `success`; anotar `<sha>`.
 2. [R0] Conferir a regressão no UAT desse SHA: `gh api repos/<preencher: owner/repo>/commits/<sha>/check-runs --jq '.check_runs[] | select(.name == "Regressão (UAT)" and .external_id == "esteira-uat") | .conclusion'`.
    Verificar: `success`. Vermelho ou ausente → parar (a promoção recusa); corrigir pela `develop`.
-3. [R0] Conferir que não há back-promotion pendente: `git fetch origin && git merge-base --is-ancestor origin/main <sha> && echo ok` e `gh pr list --base develop --head main --state open`.
-   Verificar: `ok` e nenhum PR aberto. Senão → mergear a back-promotion (humano, [hotfix.md](./hotfix.md)) e esperar o novo deploy de UAT.
+3. [R0] Conferir que não há replicação de hotfix pendente: `gh issue list --label esteira-replicacao --state open` e `git fetch origin && git merge-base --is-ancestor origin/main <sha> && echo ok`.
+   Verificar: nenhuma issue e `ok`. Senão → replicar o hotfix na `develop` ([hotfix.md](./hotfix.md), passos 10–12) e esperar o novo deploy de UAT.
 4. [R3] Humano: disparar a promoção a partir da `main`: `gh workflow run promover.yml --ref main` (ou Actions → **Promover para Prod** → _Run workflow_ na branch `main`) e avisar quando disparou.
    Verificar: `gh run list --workflow promover.yml --limit 1` mostra o run do humano em andamento.
 5. [R0] Acompanhar o run: `gh run watch <run-id>` (sem cancelar: `concurrency` não cancela).
@@ -87,8 +87,11 @@ Quem pode promover: os logins de `esteira.promotores`. O workflow só roda a par
   - "não está em esteira.promotores" → quem disparou não é promotor; o humano ajusta o config por PR.
   - "PROD_URL … é obrigatória" (Heroku/Cloud Run) → gravar `vars.PROD_URL` ([adotar-esteira-develop.md](./adotar-esteira-develop.md)); Prod não foi tocada.
   - "Regressão (UAT) não está verde" ou "sem deploy de UAT bem-sucedido" → corrigir pela `develop`.
-  - "há back-promotion pendente: mergeie o PR main → develop e aguarde o novo deploy de UAT" →
-    [hotfix.md](./hotfix.md), passos da back-promotion.
+  - "há replicação de hotfix pendente na develop (#N: …)" → issue aberta com o label
+    `esteira-replicacao`: faça o PR `backpromotion/*` (`merge -s ours`) e feche a issue
+    ([hotfix.md](./hotfix.md), passos 10–12).
+  - "há hotfix a replicar na develop: faça o PR backpromotion/* com `git merge -s ours origin/main`" →
+    a `main` não é ancestral do UAT; mesmo fluxo, depois aguarde o novo deploy de UAT.
   - "a `main` já está em `<sha>`: nada a promover" → no-op com aviso.
   - Smoke falhou (Heroku/Cloud Run) → o rollback já foi feito e a `main` não avançou; investigar e
     corrigir pela `develop`.

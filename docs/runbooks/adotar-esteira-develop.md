@@ -52,7 +52,7 @@ O que muda **ao ligar o bloco** (por isso a ordem dos passos importa):
    Verificar: o `rg` do passo 1 não acha mais nomes `difere`; PR mergeado pelo humano e Prod ok ([deploy-prod.md](./deploy-prod.md)).
 3. [R3] Humano: criar a `develop` a partir da `main`: `git push origin origin/main:refs/heads/develop` (ou o botão _New branch_ no GitHub, a partir da `main`) e avisar. O agente não cria nem escreve na `develop`.
    Verificar: `git fetch origin && git rev-parse origin/develop origin/main` → os dois SHAs iguais.
-4. [R3] Humano: em Settings → General → Pull Requests, ligar também **Allow merge commits** (`allow_merge_commit=true`, usado só na back-promotion; a Guarda e o `PR gate` alarmam no resto), mantendo squash com "Default to pull request title" e rebase desligado.
+4. [R3] Humano: em Settings → General → Pull Requests, ligar também **Allow merge commits** (`allow_merge_commit=true`, usado só no PR `backpromotion/*`; a Guarda e o `PR gate` alarmam no resto), mantendo squash com "Default to pull request title" e rebase desligado.
    Verificar: `gh api repos/<preencher: owner/repo> --jq '.allow_squash_merge, .allow_merge_commit, .allow_rebase_merge, .squash_merge_commit_title'` → `true true false PR_TITLE`.
 5. [R3] Humano: criar e instalar a GitHub App `esteira-promover`, o Environment `production` (restrito à `main`, sem reviewers) e os segredos dela: [esteira-github-app.md](./esteira-github-app.md), passos 1–5.
    Verificar: os `Verificar:` daqueles passos passam.
@@ -72,9 +72,9 @@ O que muda **ao ligar o bloco** (por isso a ordem dos passos importa):
     Verificar: `gh pr checks <n>` mostra `PR gate` `pass`.
 13. [R2] Só Heroku, logo antes do merge: tirar o **auto-deploy da `main`** do app `-prod` (dashboard do pipeline → `-prod` → _Deploy_ → _Disable Automatic Deploys_; senão todo FF da promoção recompila Prod). A partir daqui, Prod só muda pela esteira.
     Verificar: o dashboard do `-prod` mostra _Automatic deploys_ desligado.
-14. [R3] Humano: mergear o PR na `main` com squash e avisar. O push roda como hotfix (deploy de Prod do commit, `release.yml` corta a tag) e, com a Release verde, o `back-promotion.yml` abre o PR `chore(release): back-promotion de vX.Y.Z` (`main` → `develop`).
-    Verificar: `gh run list --workflow deploy.yml --branch main --limit 1` e `gh run list --workflow release.yml --limit 1` verdes; `gh pr list --base develop --head main --state open` lista a back-promotion (ausente → [hotfix.md](./hotfix.md), passo 9).
-15. [R3] Humano: mergear a back-promotion na `develop` com **Create a merge commit** e avisar. É assim que a `develop` recebe o bloco `esteira` sem push direto (a Guarda alarmaria).
+14. [R3] Humano: mergear o PR na `main` com squash e avisar. O push roda como hotfix (deploy de Prod do commit, `release.yml` corta a tag) e, com a Release verde, o `back-promotion.yml` abre a issue `Replicar na develop o hotfix vX.Y.Z` (label `esteira-replicacao`).
+    Verificar: `gh run list --workflow deploy.yml --branch main --limit 1` e `gh run list --workflow release.yml --limit 1` verdes; `gh issue list --label esteira-replicacao --state open` lista a issue (ausente → [hotfix.md](./hotfix.md), passo 9).
+15. [R3] Humano: replicar na `develop` pelo PR `backpromotion/*` ([hotfix.md](./hotfix.md), passos 10–12): aqui a correção a trazer é o bloco `esteira` do `hooks/protect-main/config.json`; mergear com **Create a merge commit** e avisar. É assim que a `develop` recebe o bloco sem push direto (a Guarda alarmaria).
     Verificar: `git fetch origin && git merge-base --is-ancestor origin/main origin/develop && echo ok` → `ok` e `git show origin/develop:hooks/protect-main/config.json | jq .esteira` mostra o bloco.
 16. [R0] Conferir o primeiro deploy de UAT pela esteira: `gh run list --workflow deploy.yml --branch develop --limit 1` e `gh run watch <run-id>`.
     Verificar: Deployment `uat` `success` do SHA da `develop` e check `Regressão (UAT)` (`external_id` `esteira-uat`) no SHA; `gh run list --workflow main-guard.yml --limit 2` verde.
