@@ -61,7 +61,7 @@ trivial, precisa de aceite) → **não** é hotfix: entra por `develop` (esteira
     Verificar: `git merge-base --is-ancestor origin/main HEAD && echo ok` → `ok`; `npm run lint && npm run type-check && npm test` → exit 0.
 11. [R1] Publicar e abrir o PR com base `develop`: `git push -u origin backpromotion/vX.Y.Z` e `gh pr create --base develop --title 'chore(release): back-promotion de vX.Y.Z' --body 'Replica o hotfix vX.Y.Z. Closes #<issue>'` (a seção de PR segue o template; o `PR gate` recusa se o head não contiver a `main`).
     Verificar: `gh pr checks <n> --watch` verde, incluindo o `PR gate`.
-12. [R3] Humano: mergear o PR na `develop` com **Create a merge commit** (nunca squash: ele descarta o carimbo), fechar a issue (o `Closes #` fecha) e avisar.
+12. [R3] Humano: mergear o PR na `develop` com **Create a merge commit** (nunca squash: ele descarta o carimbo), fechar a issue (o `Closes #` **não** fecha: a base do PR é a `develop`, e o GitHub só fecha por palavra-chave quando a base é a branch padrão; feche à mão com `gh issue close <n>` depois do merge) e avisar.
     Verificar: `git fetch origin && git merge-base --is-ancestor origin/main origin/develop && echo ok` → `ok`; `gh issue list --label esteira-replicacao --state open` vazio.
 13. [R0] Aguardar o novo deploy de UAT e a regressão: `gh run list --workflow deploy.yml --branch develop --limit 1` e `gh run watch <run-id>`.
     Verificar: Deployment `uat` novo `success` e check `Regressão (UAT)` (`esteira-uat`) verde no SHA da `develop`; a promoção está desbloqueada.

@@ -21,7 +21,7 @@ Vale só com o bloco `esteira` ligado ([ADR-020](./020-esteira-integracao-e-prom
    Não abre PR. Usa só o `GITHUB_TOKEN` (`issues: write`): sem token de App nem Environment.
 3. A correção é **refeita à mão** numa branch `backpromotion/*` a partir da `develop`, com teste e
    só se se aplicar. No mesmo PR, `git merge -s ours origin/main` carimba a ancestralidade.
-4. O PR vai para a `develop` com **merge commit** (o squash descarta o carimbo) e fecha a issue. O
+4. O PR vai para a `develop` com **merge commit** (o squash descarta o carimbo) e a issue é fechada à mão depois do merge (a palavra-chave `Closes` só vale para PR na branch padrão). O
    `PR gate` exige que o head de um PR `backpromotion/*` contenha a `main` (falha fechada, inclusive
    com checkout raso).
 5. A **promoção fica bloqueada** enquanto houver issue aberta com o label: o `promover` falha antes
