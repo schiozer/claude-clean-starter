@@ -148,21 +148,29 @@ describe('workflow back-promotion.yml', () => {
     expect(antes).toContain('ref: ${{ github.event.workflow_run.head_sha }}')
   })
 
-  it('abre o PR com o token da App (dispara pr-gate/ci), escopo mínimo, Environment production', () => {
-    expect(job).toMatch(/^ {4}environment: production$/m)
-    expect(job).toContain('actions/create-github-app-token@v2')
-    expect(job).toContain('app-id: ${{ secrets.ESTEIRA_APP_ID }}')
-    expect(job).toContain('private-key: ${{ secrets.ESTEIRA_APP_PRIVATE_KEY }}')
-    const passo = job.split(/\n {6}- /).find((p) => p.includes('create-github-app-token'))
-    expect(passo).toMatch(/^ {10}permission-pull-requests: write$/m)
-    expect(passo).toMatch(/^ {10}permission-contents: read$/m)
-    expect(passo?.match(/permission-/g)).toHaveLength(2)
-    expect(job).toContain('GITHUB_TOKEN: ${{ steps.app.outputs.token }}')
+  it('abre a issue com o GITHUB_TOKEN: sem App, sem Environment, só issues: write', () => {
+    expect(job).toMatch(/^ {4}name: Abrir a issue de replicação$/m)
+    expect(job).not.toContain('environment:')
+    expect(job).not.toContain('create-github-app-token')
+    expect(job).not.toContain('secrets.')
+    expect(job).toMatch(/^ {4}permissions:\n {6}contents: read\n {6}issues: write$/m)
+    expect(job).toContain('GITHUB_TOKEN: ${{ github.token }}')
   })
 
   it('roda o backPromotion.mjs com o SHA da Release', () => {
     expect(job).toContain('node scripts/esteira/backPromotion.mjs')
     expect(job).toContain('BACKPROMOTION_SHA: ${{ github.event.workflow_run.head_sha }}')
+  })
+
+  it('se o job falhar, abre a issue de falha com o link do run (passo if: failure())', () => {
+    const passo = job.split(/\n {6}- /).find((p) => p.includes('--falha')) ?? ''
+    expect(passo).toMatch(/^ {8}if: failure\(\)$/m)
+    expect(passo).toContain('node scripts/esteira/backPromotion.mjs --falha')
+    expect(passo).toContain(
+      'BACKPROMOTION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+    )
+    expect(passo).toContain('BACKPROMOTION_SHA: ${{ github.event.workflow_run.head_sha }}')
+    expect(passo).toContain('GITHUB_TOKEN: ${{ github.token }}')
   })
 
   it('permissões mínimas do GITHUB_TOKEN e nunca imprime segredos', () => {
