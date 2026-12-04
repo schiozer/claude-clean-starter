@@ -18,7 +18,9 @@ import { lerDeployConfig } from '../deploy/config.mjs'
 import { adaptador, execReal } from '../deploy/index.mjs'
 import { marcar, registrar, ultimoOk } from '../deploy/githubDeployments.mjs'
 import { prodIntocada } from '../deploy/prodIntocada.mjs'
+import { LABEL_REPLICACAO } from './backPromotion.mjs'
 import { lerEsteira } from './config.mjs'
+import { PREFIXO_BACKPROMOTION } from './regras.mjs'
 
 /** Nome exato do check-run da regressão contra o UAT fixo (o deploy.yml publica no SHA). */
 export const REGRESSAO_UAT = 'Regressão (UAT)'
@@ -55,6 +57,25 @@ async function exigirRegressaoVerde(github, sha) {
   if (run?.status !== 'completed' || run?.conclusion !== 'success') {
     const estado = run ? `${run.status}/${run.conclusion ?? '-'}` : 'ausente'
     throw new Error(`promover: Regressão (UAT) não está verde para ${curto(sha)} (${estado})`)
+  }
+}
+
+/**
+ * Hotfix ainda não replicado na integração (issue aberta com o label): bloqueia antes de qualquer
+ * outro passo. A issue é aberta pelo `back-promotion.yml` (ou pela falha dele).
+ */
+async function exigirSemReplicacaoPendente(github, esteira) {
+  const abertas = await github.call(
+    'GET',
+    `/issues?state=open&labels=${LABEL_REPLICACAO}&per_page=100`
+  )
+  const issue = (abertas ?? []).find((i) => !i.pull_request)
+  if (issue) {
+    throw new Error(
+      `promover: há replicação de hotfix pendente na ${esteira.integracao} ` +
+        `(#${issue.number}: ${issue.title}): faça o PR ${PREFIXO_BACKPROMOTION}* ` +
+        '(merge -s ours) e aguarde o novo deploy de UAT'
+    )
   }
 }
 
@@ -198,6 +219,7 @@ export async function promover({
   if (!esteira.promotores.includes(actor)) {
     throw new Error(`promover: ${actor || '(sem actor)'} não está em esteira.promotores`)
   }
+  await exigirSemReplicacaoPendente(github, esteira)
   if (!adapter.promoveAposFF && !urlProd) {
     throw new Error(
       `promover: PROD_URL (URL de Prod para o smoke test) é obrigatória no host ${adapter.nome ?? ''}`.trim()
@@ -216,8 +238,9 @@ export async function promover({
   }
   if (!(await git.ehAncestral(mainAntes, sha))) {
     throw new Error(
-      `promover: há back-promotion pendente: mergeie o PR ${esteira.producao} → ` +
-        `${esteira.integracao} e aguarde o novo deploy de UAT`
+      `promover: há hotfix a replicar na ${esteira.integracao}: faça o PR ` +
+        `${PREFIXO_BACKPROMOTION}* com \`git merge -s ours origin/${esteira.producao}\` ` +
+        '(runbook hotfix.md) e aguarde o novo deploy de UAT'
     )
   }
   const de = (await git.ultimaTag(mainAntes)) ?? mainAntes
