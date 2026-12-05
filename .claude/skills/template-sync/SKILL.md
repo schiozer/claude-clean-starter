@@ -65,7 +65,7 @@ Checklist (crie uma tarefa por item):
    `playwright.config.ts` e `tests/e2e/cenarios.config.json` **não** são semeados: eles ligam o
    check `Regressão (UAT)`, e os do template apontam para o skeleton (`examples/**`, que o sync
    ignora), o que deixaria o PR vermelho. Se algum dos dois faltar no projeto, o gate fica verde
-   com aviso e o PR lista em **Adoção pendente**: "E2E não configurado — criar playwright.config.ts (webServer do app do projeto) e cenarios.config.json conforme docs/guides/e2e-guide.md, Adoção".
+   com aviso e o PR lista em **Adoção pendente**: "E2E não configurado — criar playwright.config.ts (webServer do app do projeto) e cenarios.config.json conforme ADR-016, seção Adoção".
    Por fim, rode `npm run ai-bom` e commite o `ai-bom.cdx.json` atualizado (o inventário depende
    dos arquivos do projeto; o CI barra se estiver desatualizado).
 10. **Resolver `conflicts`** arquivo a arquivo (marcadores `<<<<<<< projeto` / `>>>>>>> template`):

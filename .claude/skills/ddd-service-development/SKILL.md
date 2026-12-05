@@ -100,13 +100,12 @@ Server-state (ex.: React Query) e UI-state (ex.: Zustand) só quando o problema 
   in-memory (ambos devem produzir o mesmo resultado e os mesmos erros).
 - **E2E e sistêmicos**: um teste Playwright por cenário da spec (Maestro no nativo) — ver a
   seção abaixo.
-- Padrão AAA; ver `docs/guides/testing-guide.md`.
+- Padrão AAA (ver BEST_PRACTICES.md, seção Testes).
 
 ## Cenários da spec → Playwright
 
 A seção "8. Cenários de teste" da spec (revisada pela QA) é o contrato dos testes E2E e
-sistêmicos ([ADR-016](../../../docs/adr/template/016-testes-e2e-nascidos-da-spec.md),
-`docs/guides/e2e-guide.md`):
+sistêmicos ([ADR-016](../../../docs/adr/template/016-testes-e2e-nascidos-da-spec.md)):
 
 1. **Antes da tela/rota**, escrever o teste Playwright de cada cenário: título começando pelo ID
    (`CT-<CTX>-NNN`), tags = tipo + destinos (com `@regressao`), passos via `jornada()` com as chaves

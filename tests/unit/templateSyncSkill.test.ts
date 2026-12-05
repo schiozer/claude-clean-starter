@@ -43,7 +43,7 @@ describe('skill template-sync', () => {
   const SEMEADOS = ['tests/e2e/auth.setup.ts', 'docs/rnf.md', 'ai-observabilidade.config.json']
   const ATIVAM_O_GATE = ['playwright.config.ts', 'tests/e2e/cenarios.config.json']
   const AVISO_ADOCAO =
-    'E2E não configurado — criar playwright.config.ts (webServer do app do projeto) e cenarios.config.json conforme docs/guides/e2e-guide.md, Adoção'
+    'E2E não configurado — criar playwright.config.ts (webServer do app do projeto) e cenarios.config.json conforme ADR-016, seção Adoção'
 
   const passo9 = () => {
     const steps = section('sync')

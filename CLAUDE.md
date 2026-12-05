@@ -62,7 +62,7 @@
 > **Adoção — E2E** ([ADR-016](./docs/adr/template/016-testes-e2e-nascidos-da-spec.md)): o
 > `/template-sync` semeia só `tests/e2e/auth.setup.ts` e `docs/rnf.md` (nunca sobrescreve); crie
 > `playwright.config.ts` (com o `webServer` do app) e `tests/e2e/cenarios.config.json` pelo
-> [guia de E2E](./docs/guides/e2e-guide.md#adoção). Até lá o `Regressão (UAT)` só avisa.
+> ([ADR-016](./docs/adr/template/016-testes-e2e-nascidos-da-spec.md), seção de adoção). Até lá o `Regressão (UAT)` só avisa.
 
 ---
 
@@ -116,8 +116,7 @@ silenciosamente que não precisa.
 A spec traz os **cenários de teste** (`CT-<CTX>-NNN`, Dado/Quando/Então) e os desvios de RNF;
 os cenários são **revisados pela QA** antes de a spec ficar `Aprovada`, e cada um vira um teste
 Playwright escrito antes da tela/rota — ver
-[ADR-016](./docs/adr/template/016-testes-e2e-nascidos-da-spec.md) e o
-[guia de E2E](./docs/guides/e2e-guide.md).
+[ADR-016](./docs/adr/template/016-testes-e2e-nascidos-da-spec.md).
 
 Para bug fixes ou pequenas correções, use `superpowers:systematic-debugging` diretamente.
 
@@ -238,7 +237,6 @@ branch e abertura de PR seguem só as regras 5 e 8 — nenhum outro passo de ope
 ├── hooks/                         # hooks do Claude Code: check-dependencies, git-freshness, protect-main, read-guard
 ├── docs/
 │   ├── adr/                       # Architecture Decision Records
-│   ├── guides/                    # Guias técnicos (Zod, Testing, Errors, Deploy/CI, MCP)
 │   ├── runbooks/                  # Procedimentos de operação para agentes (ADR-013)
 │   └── superpowers/
 │       ├── specs/                 # Especificações de features
@@ -298,18 +296,6 @@ Este template assume um projeto **TypeScript** com **testes em Vitest** e
 - **Testes**: Vitest (unit/integration) + Playwright (E2E)
 
 > Documente a stack concreta e as decisões (banco, auth, hospedagem) em ADRs.
-
----
-
-## 📚 Guias Técnicos
-
-Antes de usar uma tecnologia pela primeira vez, leia o guia:
-
-- **Validação (Zod)** → [docs/guides/zod-guide.md](./docs/guides/zod-guide.md)
-- **Testes** → [docs/guides/testing-guide.md](./docs/guides/testing-guide.md)
-- **Error Handling** → [docs/guides/error-handling-guide.md](./docs/guides/error-handling-guide.md)
-- **Modelo, esforço, tokens e subagentes** → [docs/guides/model-effort-tokens-guide.md](./docs/guides/model-effort-tokens-guide.md)
-- **MCP (conectar ChatGPT/Claude)** → [docs/guides/mcp-guide.md](./docs/guides/mcp-guide.md)
 
 ---
 

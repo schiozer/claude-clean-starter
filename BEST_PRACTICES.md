@@ -161,8 +161,6 @@ async function fetchResource(id: string): Promise<Resource> {
 
 ## Error Handling
 
-Ver [docs/guides/error-handling-guide.md](./docs/guides/error-handling-guide.md).
-
 **Hierarquia de erros:**
 
 ```typescript
@@ -248,8 +246,6 @@ muted, border, brand, destructive, success…), a tipografia e as sombras num
 ---
 
 ## Testes
-
-Ver [docs/guides/testing-guide.md](./docs/guides/testing-guide.md).
 
 Estrutura: `tests/{unit,integration,e2e}`. Nomes descrevem comportamento.
 Padrão **AAA** (Arrange, Act, Assert):
@@ -485,5 +481,4 @@ movimento" (`AccessibilityInfo.isReduceMotionEnabled`).
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md)
 - [CLAUDE.md](./CLAUDE.md)
-- [docs/guides/](./docs/guides/)
 - [docs/adr/](./docs/adr/)

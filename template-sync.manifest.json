@@ -14,7 +14,6 @@
     "docs/adr/template/**",
     "docs/adr/000-template.md",
     "docs/runbooks/**",
-    "docs/guides/**",
     "docs/superpowers/specs/_TEMPLATE.md",
     "stack.catalog.json",
     "observabilidade/**",

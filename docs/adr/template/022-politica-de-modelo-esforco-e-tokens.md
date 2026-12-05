@@ -26,7 +26,7 @@ referência de regras); aqui foram adaptadas às nossas convenções.
 6. **Hook `read-guard`** (`PreToolUse` em `Read`) nega leitura inteira de texto acima de 60 KB e de
    PDF a partir de 1 MB sem `pages`; fail-open; `READ_GUARD=off` desliga.
 
-O passo a passo está no [guia de modelo, esforço e tokens](../../guides/model-effort-tokens-guide.md).
+O funcionamento do hook está no [README do read-guard](../../../hooks/read-guard/README.md).
 
 ## Consequências
 
