@@ -14,5 +14,5 @@ erro = sem opinião (fail-open).
 
 - Desligar: `READ_GUARD=off` (no `env` pessoal ou para um shell).
 - Limites: `TEXT_MAX_BYTES` e `PDF_MAX_BYTES` no topo de `evaluate.mjs`.
-- Política: [guia de modelo, esforço e tokens](../../docs/guides/model-effort-tokens-guide.md).
+- Política: [ADR-022](../../docs/adr/template/022-politica-de-modelo-esforco-e-tokens.md).
 - Testes: `tests/unit/readGuard.test.ts`.

@@ -57,7 +57,7 @@ jobs:
       # Projeto derivado que ainda não adotou o E2E: o sync traz os arquivos do template, mas
       # `playwright.config.ts` e `tests/e2e/cenarios.config.json` são do projeto. Sem eles o job
       # termina verde com aviso (o check é obrigatório e não pode alarmar em todo merge); os passos
-      # seguintes são pulados. Guia de E2E, seção Adoção.
+      # seguintes são pulados. ADR-016, seção Adoção.
       - name: Detectar a configuração do E2E
         id: config
         run: |
@@ -70,9 +70,9 @@ jobs:
             exit 0
           fi
           echo 'configurado=false' >> "$GITHUB_OUTPUT"
-          echo "::warning::E2E não configurado — ver docs/guides/e2e-guide.md, Adoção (faltando:$FALTANDO). A Regressão (UAT) foi pulada."
+          echo "::warning::E2E não configurado — ver ADR-016, seção Adoção (faltando:$FALTANDO). A Regressão (UAT) foi pulada."
           {
-            echo '### Regressão (UAT): E2E não configurado — ver docs/guides/e2e-guide.md, Adoção'
+            echo '### Regressão (UAT): E2E não configurado — ver ADR-016, seção Adoção'
             echo ''
             echo "Faltando:$FALTANDO. Nenhum teste rodou; o check fica verde até o projeto adotar o E2E."
           } >> "$GITHUB_STEP_SUMMARY"

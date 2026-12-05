@@ -30,8 +30,7 @@ O que muda **ao ligar o bloco** (por isso a ordem dos passos importa):
 
 - `bootstrap-ambientes.md` executado (host, Neon, Auth0, envs, UAT fixo) e o projeto no último
   sync do template ([ADR-015](../adr/template/015-template-sync.md)).
-- **E2E configurado** (`playwright.config.ts` e `tests/e2e/cenarios.config.json`,
-  [guia de E2E](../guides/e2e-guide.md#adoção)). Sem ele, o check `Regressão (UAT)` sai **verde com
+- **E2E configurado** (`playwright.config.ts` e `tests/e2e/cenarios.config.json`). Sem ele, o check `Regressão (UAT)` sai **verde com
   aviso** ([ADR-016](../adr/template/016-testes-e2e-nascidos-da-spec.md)) e a promoção não tem
   regressão real: recomendado configurar antes de ligar a esteira.
 - Nenhum PR aberto que dependa de a `main` ser a trunk (mergear ou rebasear para a `develop` depois).

@@ -5,8 +5,7 @@
 
 ## Contexto
 
-Até aqui o template tratava E2E como **opcional** ("entra quando a UI estabiliza", no
-[guia de testes](../../guides/testing-guide.md)) e não tinha Playwright. O teste de ponta a ponta
+Até aqui o template tratava E2E como **opcional** ("entra quando a UI estabiliza") e não tinha Playwright. O teste de ponta a ponta
 nascia depois do código, quando nascia. Faltavam também os **requisitos não funcionais**
 (hardening, timeout de API e de UI, sessão, performance) e a **usabilidade** como coisas
 verificadas, e não só declaradas.
@@ -110,6 +109,27 @@ Spec completa: `docs/superpowers/specs/2026-11-09-e2e-regressao-docs-design.md` 
   com teste.
 - **Dívida**: tour guiado no app, regressão visual por pixel, WebKit/Firefox e teste de carga
   ficam como itens futuros da spec (§11).
+
+## Adoção
+
+- O `/template-sync` **semeia** uma vez só os arquivos inertes que faltarem
+  (`tests/e2e/auth.setup.ts`, `docs/rnf.md`) e nunca os sobrescreve. Depois de semeados, são do
+  projeto.
+- `playwright.config.ts` e `tests/e2e/cenarios.config.json` **não** são semeados: são eles que
+  ligam o `Regressão (UAT)`, e os do template apontam para o skeleton. Enquanto faltarem, o check
+  fica verde com um aviso (`E2E não configurado`) e não testa nada, e o PR de sync lista o passo
+  em **Adoção pendente**.
+- Para ligar: crie o `playwright.config.ts` a partir do do template, com o `webServer` subindo o
+  app do projeto, e o `tests/e2e/cenarios.config.json` com os `specs`, as `paginas` e o `ajuda` do
+  projeto. Ajuste o baseline de `docs/rnf.md`: todo requisito precisa de um teste com o mesmo ID.
+- Vídeos de demo/treinamento: envolva a config com o helper sincronizado `modoDemos`
+  (`export default defineConfig(modoDemos({ ... }))`, importado de `./tests/e2e/support`). Com
+  `E2E_DEMOS=1` ele liga vídeo, câmera lenta, o reporter do manifesto, sem retentativa e sem
+  reaproveitar servidor; fora disso, não muda nada. Sem ele o `demos:publicar` falha com "manifesto
+  ausente" (runbook [`bunny-habilitar.md`](../../runbooks/bunny-habilitar.md)).
+- Importe `test` e `expect` de `tests/e2e/support`, não de `@playwright/test`: é o `test` do
+  suporte que manda o bypass da Vercel só para a origem do preview. A regra
+  `no-restricted-imports` do ESLint barra o import errado em `tests/e2e/**` (tipos e `devices`
 
 ## Alternativas Consideradas
 

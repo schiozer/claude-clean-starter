@@ -210,7 +210,7 @@ export const { POST } = resourceHandlers // montado em src/composition.ts
 ## Borda agêntica (MCP)
 
 Detalhes e justificativas em [ADR-012](./docs/adr/template/012-mcp-como-borda-agentica.md); passo a
-passo de conexão em [docs/guides/mcp-guide.md](./docs/guides/mcp-guide.md).
+passo de conexão no runbook [mcp-habilitar-e-conectar](./docs/runbooks/mcp-habilitar-e-conectar.md).
 
 ```typescript
 // src/modules/resources/interfaces/mcp/tools.ts
@@ -437,5 +437,4 @@ fica isolada atrás de interfaces (`I*Repository`, `IAuthProvider`):
 ## Ver Também
 
 - [BEST_PRACTICES.md](./BEST_PRACTICES.md)
-- [docs/guides/](./docs/guides/)
 - [docs/adr/](./docs/adr/)

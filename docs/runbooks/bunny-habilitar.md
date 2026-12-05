@@ -26,7 +26,7 @@ novo ao rotacionar qualquer credencial do Bunny.
 - Pelo menos uma Release (tag `vX.Y.Z`) criada pelo workflow `Release`.
 - Humano com admin no repositório e no host do `deploy.config.json`.
 - `bootstrap-ambientes.md` executado (host com UAT e Prod existentes).
-- O `playwright.config.ts` do projeto envolve a config com `modoDemos` (`defineConfig(modoDemos({ ... }))`, de `tests/e2e/support`) — ver a [Adoção do guia de E2E](../guides/e2e-guide.md#adoção). Sem ele, o `demos:gravar` não escreve o manifesto e o `demos:publicar` falha com "manifesto ausente".
+- O `playwright.config.ts` do projeto envolve a config com `modoDemos` (`defineConfig(modoDemos({ ... }))`, de `tests/e2e/support`) — ver a seção Adoção do [ADR-016](../adr/template/016-testes-e2e-nascidos-da-spec.md). Sem ele, o `demos:gravar` não escreve o manifesto e o `demos:publicar` falha com "manifesto ausente".
 
 ## Pre-flight
 

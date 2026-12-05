@@ -29,7 +29,7 @@ npm run dev                  # http://localhost:3000/resources
    URL `http://localhost:3000/api/mcp`, header `Authorization: Bearer <DEV_PERSONAL_TOKEN>`.
 3. `tools/list` mostra `list_resources`; `create_resource` só com `MCP_RESOURCES_WRITE=on`.
 
-Conectar o ChatGPT ao UAT (OAuth via Auth0): ver `docs/guides/mcp-guide.md`.
+Conectar o ChatGPT ao UAT (OAuth via Auth0): ver `docs/runbooks/mcp-habilitar-e-conectar.md`.
 
 ## Testar
 
@@ -48,7 +48,7 @@ npm run lint && npm run type-check && npm test && npm run build
 As flags `MCP_*` só valem com `RESOURCES_ENABLED=on`: desligar a feature desliga também as
 tools MCP dela (kill switch único).
 
-## Mapeamento de deploy (ver docs/guides/deploy-ci-guide.md)
+## Mapeamento de deploy
 
 - **PR → UAT**: preview deployment (site/celular).
 - **merge na `main` → Prod**: production deployment.
@@ -59,4 +59,4 @@ tools MCP dela (kill switch único).
   (mesmas interfaces) quando houver infra real — ver ADRs 003, 008 e 010.
 - Com o store in-memory, os dados vivem por instância e somem no cold start: a checagem do
   ChatGPT no UAT só prova o isolamento entre usuários com dois usuários de teste (ver
-  `docs/guides/mcp-guide.md` §3).
+  `docs/runbooks/mcp-habilitar-e-conectar.md`).

@@ -6,7 +6,7 @@
 //
 // Leituras com fatia sempre passam; imagens e notebooks são ignorados; qualquer erro ou arquivo
 // ausente = sem opinião (fail-open). READ_GUARD=off desliga.
-// Política: docs/guides/model-effort-tokens-guide.md ("Leia pequeno").
+// Política: "Leia pequeno" (ADR-022).
 
 import { statSync } from 'node:fs'
 import { resolve } from 'node:path'

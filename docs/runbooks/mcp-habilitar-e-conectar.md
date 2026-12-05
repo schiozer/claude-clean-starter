@@ -8,8 +8,7 @@
 
 Configurar o Auth0 do ambiente para o servidor MCP (`/api/mcp`,
 [ADR-012](../adr/template/012-mcp-como-borda-agentica.md)), definir as envs, verificar o endpoint e
-conectar o ChatGPT com usuários de teste. Detalhes de cada tela em
-[mcp-guide.md](../guides/mcp-guide.md). Comece pelo **UAT**; Prod só depois do merge.
+conectar o ChatGPT com usuários de teste. Comece pelo **UAT**; Prod só depois do merge.
 
 ## Pré-condições
 
@@ -27,7 +26,7 @@ conectar o ChatGPT com usuários de teste. Detalhes de cada tela em
 
 1. [R2] Criar a API no Auth0 com _Identifier_ = `MCP_RESOURCE_URL` exata, permissions `<ctx>:read`/`<ctx>:write`, **Enable RBAC** + **Add Permissions in the Access Token**, e roles com as permissões para os usuários de teste (dashboard pelo humano, ou Auth0 CLI pelo agente após aprovação).
    Verificar: na API, _Settings_ mostra o identifier igual a `MCP_RESOURCE_URL` e RBAC ligado; os usuários de teste têm a role.
-2. [R2] Habilitar o _Dynamic Client Registration_ no tenant, com consentimento obrigatório; conexões de login disponíveis em nível de domínio; `resource` tratado como `audience` (ver [mcp-guide.md](../guides/mcp-guide.md) §1). Em Prod, registrar a justificativa (ou pré-registrar clientes em vez de DCR).
+2. [R2] Habilitar o _Dynamic Client Registration_ no tenant, com consentimento obrigatório; conexões de login disponíveis em nível de domínio; `resource` tratado como `audience`. Em Prod, registrar a justificativa (ou pré-registrar clientes em vez de DCR).
    Verificar: _Tenant Settings → Advanced_ mostra DCR ligado e a tela de consentimento não está desabilitada.
 3. [R1] Definir as envs do ambiente `AUTH0_ISSUER_BASE_URL` (`https://<preencher: tenant UAT>/` no UAT, `https://<preencher: tenant Prod>/` em Prod) e `MCP_RESOURCE_URL` via [segredos-e-env.md](./segredos-e-env.md) (não-secretas); em Prod é **R2**.
    Verificar: a listagem de nomes do bloco **Segredos e envs** do runbook do host mostra os dois nomes no ambiente.

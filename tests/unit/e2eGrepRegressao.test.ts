@@ -88,7 +88,7 @@ describe('workflow e2e-regressao.yml: projeto sem E2E configurado', () => {
   it('avisa no summary e com ::warning::, sem falhar o job', () => {
     expect(deteccao).toContain('$GITHUB_STEP_SUMMARY')
     expect(deteccao).toContain('::warning::')
-    expect(deteccao).toContain('E2E não configurado — ver docs/guides/e2e-guide.md, Adoção')
+    expect(deteccao).toContain('E2E não configurado — ver ADR-016, seção Adoção')
     expect(deteccao).not.toMatch(/exit 1/)
   })
 

@@ -18,7 +18,6 @@ práticas, o pipeline de skills (superpowers) e o tooling de qualidade.
 │   └── skills/          # mvp-development, ddd-service-development, runbook-execution
 ├── docs/
 │   ├── adr/             # 000-template.md (Architecture Decision Records)
-│   ├── guides/          # zod, testing, e2e, error-handling, deploy-ci, mcp
 │   ├── runbooks/        # operação por agentes: deploy, envs, flags, MCP, rollback (ADR-013)
 │   └── superpowers/
 │       ├── specs/        # _TEMPLATE.md
@@ -48,7 +47,7 @@ práticas, o pipeline de skills (superpowers) e o tooling de qualidade.
 6. **Node ≥ 20** (os hooks em `hooks/` rodam com `node`); `npm install` para o tooling; use `npm run lint`, `npm run type-check`,
    `npm test`, `npm run check:runbooks`, `npm run format`; E2E com `npm run test:e2e`
    (Playwright), `npm run check:cenarios` (cenários × testes) e `npm run docs:gerar` (ajuda dos
-   cenários `@doc`, só contra o app local) — ver o [guia de E2E](./docs/guides/e2e-guide.md).
+   cenários `@doc`, só contra o app local).
 7. Ao adicionar o app — **web** (ex.: Next.js) ou **nativo iOS** (Expo/React
    Native) — inclua as deps de runtime e estenda os configs (eslint/tsconfig)
    para o framework. Os padrões de app nativo estão em `ARCHITECTURE.md`
