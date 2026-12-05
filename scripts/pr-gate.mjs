@@ -3,10 +3,11 @@
 // `Spec:` e a seção de UAT do corpo do PR. Sem Claude, sem custo; o job só lê o evento
 // (`GITHUB_EVENT_PATH`) e o checkout do head.
 
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { lerEsteira } from './esteira/config.mjs'
-import { classificarPr } from './esteira/regras.mjs'
+import { PREFIXO_BACKPROMOTION, classificarPr } from './esteira/regras.mjs'
 
 export const MAX_TITLE_LENGTH = 72
 export const TITLE_PATTERN =
@@ -188,6 +189,46 @@ const checkBackPromotion = (title) =>
       ]
 
 /**
+ * Carimbo de ancestralidade (spec hotfix-replicado-issue §3): o head de um PR `backpromotion/*`
+ * precisa conter a produção (`git merge -s ours origin/<producao>`). Só `true` passa: `false`,
+ * `null` e `undefined` (checagem indisponível) falham fechado.
+ */
+const checkCarimbo = (head, esteira, contemProducao) =>
+  head.startsWith(PREFIXO_BACKPROMOTION) && contemProducao !== true
+    ? [
+        `A branch precisa conter a ${esteira.producao}: rode \`git merge -s ours origin/${esteira.producao}\` ` +
+          `nela e dê push (o carimbo de ancestralidade; sem ele a ${esteira.producao} fica fora da ` +
+          `${esteira.integracao} e a promoção é recusada).`,
+      ]
+    : []
+
+/**
+ * A produção é ancestral do head do PR? Falha fechada: histórico raso ou erro do git lançam.
+ * @param {{ producao: string, headSha: string, rodar?: (args: string[]) => string }} args
+ * @returns {boolean}
+ */
+export function headContemProducao({
+  producao,
+  headSha,
+  rodar = (args) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }),
+}) {
+  if (String(rodar(['rev-parse', '--is-shallow-repository'])).trim() === 'true') {
+    throw new Error(
+      'checkout raso: a checagem de ancestralidade exige o histórico completo (fetch-depth: 0 no pr-gate.yml)'
+    )
+  }
+  rodar(['fetch', '--no-tags', 'origin', producao])
+  try {
+    rodar(['merge-base', '--is-ancestor', `origin/${producao}`, headSha])
+    return true
+  } catch (error) {
+    if ((error?.status ?? error?.code) === 1) return false
+    throw error
+  }
+}
+
+/**
  * Avisos (não bloqueiam) que o entrypoint imprime.
  * @param {{ base?: string, head?: string, esteira?: import('./esteira/config.mjs').Esteira | null }} input
  * @returns {string[]}
@@ -197,13 +238,15 @@ export function avisosDoPr({ base, head, esteira }) {
 }
 
 /**
- * @param {{ title: string, body: string, action: string, fileExists: (path: string) => boolean, base?: string, head?: string, esteira?: import('./esteira/config.mjs').Esteira | null }} input
+ * @param {{ title: string, body: string, action: string, fileExists: (path: string) => boolean, base?: string, head?: string, esteira?: import('./esteira/config.mjs').Esteira | null, contemProducao?: boolean | null }} input
  * @returns {string[]} erros em pt-BR, cada um com a correção; `[]` = ok.
  */
-export function checkPr({ title, body, action, fileExists, base, head, esteira }) {
+export function checkPr({ title, body, action, fileExists, base, head, esteira, contemProducao }) {
   const kind = classify(base, head, esteira)
   if (kind === 'invalido') return checkInvalid(base, esteira)
-  if (kind === 'back-promotion') return checkBackPromotion(title ?? '')
+  if (kind === 'back-promotion') {
+    return [...checkBackPromotion(title ?? ''), ...checkCarimbo(head, esteira, contemProducao)]
+  }
   const { parsed, errors: titleErrors } = checkTitle(title ?? '')
   const specErrors = checkSpec(body ?? '', parsed, fileExists)
   if (kind === 'feature') return [...titleErrors, ...specErrors]
@@ -222,7 +265,16 @@ if (isMain) {
     const base = event.pull_request?.base?.ref
     const head = event.pull_request?.head?.ref
     const esteira = lerEsteira()
+    const headSha = event.pull_request?.head?.sha
+    const precisaCarimbo =
+      esteira &&
+      classify(base, head, esteira) === 'back-promotion' &&
+      head.startsWith(PREFIXO_BACKPROMOTION)
+    const contemProducao = precisaCarimbo
+      ? headContemProducao({ producao: esteira.producao, headSha })
+      : undefined
     const errors = checkPr({
+      contemProducao,
       base,
       head,
       esteira,

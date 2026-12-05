@@ -1,13 +1,13 @@
 name: Back-promotion
 
-# Esteira (spec esteira-build-once-promote §3.2-5..7, CT-ESTEIRA-013): depois de um hotfix na
-# `main`, abre (ou atualiza) o PR `main` → `develop` com o título
-# `chore(release): back-promotion de vX.Y.Z`. Dispara quando a Release do push na main termina
-# (a tag vX.Y.Z já existe no SHA). O FF da App esteira-promover (promoção) não precisa de
-# back-promotion: a `develop` já contém o SHA. Sem o bloco `esteira`, sai com aviso.
-#
-# O PR é aberto com o token da App esteira-promover: PR aberto com o GITHUB_TOKEN não dispara os
-# workflows de pull_request (pr-gate, ci), e os checks obrigatórios nunca rodariam.
+# Esteira (spec hotfix-replicado-issue, CT-ESTEIRA-013; ADR-025): depois de um hotfix na `main`,
+# abre a issue `Replicar na develop o hotfix vX.Y.Z` (label `esteira-replicacao`) com o PR de
+# origem, o SHA e os arquivos. Não abre PR: a replicação é manual (runbook hotfix.md) e a promoção
+# fica bloqueada enquanto a issue estiver aberta. Se o próprio workflow falhar, o último passo abre
+# a mesma issue com o link do run. Dispara quando a Release do push na main termina (a tag vX.Y.Z
+# já existe no SHA). O FF da App esteira-promover (promoção) não precisa de replicação: a `develop`
+# já contém o SHA. Sem o bloco `esteira`, sai com aviso.
+# Só issues: usa o GITHUB_TOKEN (sem App token nem Environment).
 on:
   workflow_run:
     workflows: [Release]
@@ -49,23 +49,15 @@ jobs:
           echo "::warning::Esteira desligada (sem o bloco esteira em hooks/protect-main/config.json): sem back-promotion."
 
   abrir:
-    name: Abrir o PR de back-promotion
+    name: Abrir a issue de replicação
     needs: esteira
     if: needs.esteira.outputs.ativa == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: production
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: Token da App esteira-promover
-        id: app
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.ESTEIRA_APP_ID }}
-          private-key: ${{ secrets.ESTEIRA_APP_PRIVATE_KEY }}
-          # escopo mínimo: abrir/editar/comentar o PR e ler as tags.
-          permission-pull-requests: write
-          permission-contents: read
-
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
@@ -74,8 +66,16 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Abrir ou atualizar o PR main → develop
+      - name: Abrir a issue de replicação na develop
         run: node scripts/esteira/backPromotion.mjs
         env:
-          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           BACKPROMOTION_SHA: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Abrir a issue de falha do workflow
+        if: failure()
+        run: node scripts/esteira/backPromotion.mjs --falha
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BACKPROMOTION_SHA: ${{ github.event.workflow_run.head_sha }}
+          BACKPROMOTION_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

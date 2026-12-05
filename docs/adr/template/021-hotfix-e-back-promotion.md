@@ -1,7 +1,7 @@
 # 021. Hotfix direto na `main` e back-promotion para a `develop`
 
 **Data**: 2026-11-23
-**Status**: Aceito
+**Status**: Aceito — decisões 4–8 substituídas pela [ADR-025](./025-hotfix-replicado-por-issue.md) (a back-promotion deixa de ser um PR automático `main` → `develop`; vira issue + replicação manual)
 
 ## Contexto
 
@@ -31,19 +31,19 @@ como hoje ([ADR-005](./005-trunk-based-development.md)).
    `deployProd(sha)` — pacote novo direto em Prod (Heroku: build do tarball no `-prod`; Cloud Run:
    build e deploy no serviço de Prod; Vercel: o próprio build de Production da `main`). O
    `release.yml` cria a tag (patch, ou conforme o título).
-4. **Back-promotion obrigatória**: quando a Release do push na `main` termina **com sucesso**, o
+4. _(Substituída pela [ADR-025](./025-hotfix-replicado-por-issue.md).)_ **Back-promotion obrigatória**: quando a Release do push na `main` termina **com sucesso**, o
    `back-promotion.yml` abre (ou atualiza) o PR `main` → `develop` com o título
    `chore(release): back-promotion de vX.Y.Z`, com o token da App `esteira-promover` (PR aberto
    com o `GITHUB_TOKEN` não dispararia o `pr-gate` nem o `ci`). Hotfix seguido de outro com o PR
    ainda aberto: o mesmo PR é atualizado (a head é a própria `main`).
-5. **Merge commit, nunca squash**, só neste PR (head `main`, base `develop`): a `main` precisa
+5. _(Substituída pela [ADR-025](./025-hotfix-replicado-por-issue.md).)_ **Merge commit, nunca squash**, só neste PR (head `main`, base `develop`): a `main` precisa
    continuar ancestral da `develop` (I1 do ADR-020). O `PR gate` avisa; o merge é do humano (`[R3]`).
-6. **Conflito**: o CI abre o PR mesmo assim; o agente resolve numa branch `backpromotion/*` com
+6. _(Substituída pela [ADR-025](./025-hotfix-replicado-por-issue.md).)_ **Conflito**: o CI abre o PR mesmo assim; o agente resolve numa branch `backpromotion/*` com
    base `develop` (merge da `main` nela, merge commit permitido) e atualiza o PR.
-7. **Promoção bloqueada** até a back-promotion ser mergeada e o novo deploy de UAT subir (o merge
+7. _(Substituída pela [ADR-025](./025-hotfix-replicado-por-issue.md).)_ **Promoção bloqueada** até a back-promotion ser mergeada e o novo deploy de UAT subir (o merge
    na `develop` redeploya o UAT e roda a `Regressão (UAT)`): o `promover.yml` recusa com
    "há back-promotion pendente: mergeie o PR main → develop e aguarde o novo deploy de UAT".
-8. **Release falha → sem back-promotion e sem aviso**: abrir o PR `main` → `develop` à mão
+8. _(Substituída pela [ADR-025](./025-hotfix-replicado-por-issue.md).)_ **Release falha → sem back-promotion e sem aviso**: abrir o PR `main` → `develop` à mão
    (runbook [`hotfix.md`](../../runbooks/hotfix.md)).
 
 ## Consequências

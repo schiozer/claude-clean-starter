@@ -34,6 +34,8 @@ type Check = {
 const UAT = { name: 'Regressão (UAT)', external_id: 'esteira-uat' }
 
 interface Opcoes {
+  /** Issues abertas com o label esteira-replicacao (a API também devolve PRs). */
+  replicacao?: { number: number; title: string; pull_request?: object }[]
   uat?: { id: number; sha: string; state: string; created_at: string }[]
   checks?: Check[]
   mains?: string[]
@@ -57,6 +59,7 @@ function cenario(o: Opcoes = {}) {
   const github = {
     call: vi.fn(async (method: string, path: string, body?: Record<string, unknown>) => {
       chamadas.push({ method, path, body })
+      if (method === 'GET' && path.startsWith('/issues?')) return o.replicacao ?? []
       if (method === 'GET' && path.startsWith('/deployments?environment=uat')) {
         return uat.map((d) => ({ id: d.id, created_at: d.created_at, payload: { sha: d.sha } }))
       }
@@ -311,9 +314,36 @@ describe('promover (Heroku/Cloud Run: deploy antes do FF)', () => {
   it('CT-ESTEIRA-006: main não é ancestral do SHA → recusa com a mensagem de back-promotion', async () => {
     const c = cenario({ ancestral: [false] })
     await expect(promover(c.args as never)).rejects.toThrow(
-      'há back-promotion pendente: mergeie o PR main → develop e aguarde o novo deploy de UAT'
+      /há hotfix a replicar.*backpromotion\/\*.*merge -s ours.*hotfix\.md/s
     )
     semPromocao(c)
+  })
+
+  it('replicação pendente: bloqueia citando #N, antes de qualquer outro passo', async () => {
+    const c = cenario({
+      replicacao: [{ number: 12, title: 'Replicar na develop o hotfix v1.2.4' }],
+    })
+    await expect(promover(c.args as never)).rejects.toThrow(
+      'promover: há replicação de hotfix pendente na develop (#12: Replicar na develop o hotfix v1.2.4): faça o PR backpromotion/* (merge -s ours) e aguarde o novo deploy de UAT'
+    )
+    semPromocao(c)
+    const lista = c.chamadas.find((x) => x.path.startsWith('/issues?'))
+    expect(lista?.path).toContain('state=open')
+    expect(lista?.path).toContain('labels=esteira-replicacao')
+    expect(c.chamadas.some((x) => x.path.startsWith('/deployments'))).toBe(false)
+    expect(c.git.shaDe).not.toHaveBeenCalled()
+  })
+
+  it('sem issue de replicação aberta: a promoção segue', async () => {
+    const c = cenario({ replicacao: [] })
+    const r = await promover(c.args as never)
+    expect(r.promovido).toBe(true)
+  })
+
+  it('ignora PRs devolvidos pela API de issues', async () => {
+    const c = cenario({ replicacao: [{ number: 3, title: 'PR', pull_request: {} }] })
+    const r = await promover(c.args as never)
+    expect(r.promovido).toBe(true)
   })
 
   it('CT-ESTEIRA-008: smoke falho → rollbackProd, deployment failure e main NÃO avança', async () => {
@@ -473,7 +503,7 @@ describe('promover (Vercel: promoveAposFF)', () => {
 
   it('back-promotion pendente → recusa antes do FF', async () => {
     const c = cenario({ promoveAposFF: true, ancestral: [false] })
-    await expect(promover(c.args as never)).rejects.toThrow(/há back-promotion pendente/)
+    await expect(promover(c.args as never)).rejects.toThrow(/há hotfix a replicar/)
     semPromocao(c)
   })
 })

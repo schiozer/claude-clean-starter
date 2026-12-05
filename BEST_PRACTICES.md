@@ -288,11 +288,13 @@ da trunk (ver [ADR-002](./docs/adr/template/002-estrategia-de-ambientes.md)).
 
 **Com a esteira** (opt-in, bloco `esteira` em `hooks/protect-main/config.json` —
 [ADR-020](./docs/adr/template/020-esteira-integracao-e-promocao.md) e
-[ADR-021](./docs/adr/template/021-hotfix-e-back-promotion.md)): duas branches longevas, `develop`
+[ADR-021](./docs/adr/template/021-hotfix-e-back-promotion.md) e
+[ADR-025](./docs/adr/template/025-hotfix-replicado-por-issue.md)): duas branches longevas, `develop`
 (integração → UAT) e `main` (espelho de Prod). Feature branch sai da `develop` e o PR tem base
 `develop` (squash); a correção urgente é `hotfix/*` a partir da `main`, com base `main` (squash).
-A `main` só avança pelo FF da promoção (App `esteira-promover`) ou pelo hotfix. **Merge commit só
-na back-promotion** (`main` → `develop`, `chore(release): back-promotion de vX.Y.Z`); nunca
+A `main` só avança pelo FF da promoção (App `esteira-promover`) ou pelo hotfix. O hotfix é replicado na `develop` por **issue** (`esteira-replicacao`) + PR manual `backpromotion/*`
+com `git merge -s ours origin/main`. **Merge commit só
+nesse PR** (`chore(release): back-promotion de vX.Y.Z`); nunca
 cherry-pick. A versão é cortada **na promoção** (maior bump dos títulos dos PRs desde a última tag)
 e no hotfix.
 
